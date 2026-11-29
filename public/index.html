@@ -156,6 +156,34 @@ html.fs .wrap{max-width:1180px}
 @media(min-width:2200px){html.fs .view:not(#v-cal),html.fs footer{zoom:1.6}}
 html.fs .door .num{font-size:clamp(32px,6vh,64px)}
 html.fs #v-cal .grid{width:min(100%,calc((100vh - 290px) * 1.5));margin-inline:auto}
+.thead{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.tutobtn{flex:none;margin-top:10px;min-height:36px;padding:4px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);font:700 14px Nunito,sans-serif;cursor:pointer}
+.tutobtn:hover{color:var(--ink);border-color:var(--gold)}
+.tutobtn:focus-visible,.tutox:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.tuto{position:fixed;inset:0;z-index:60;background:rgba(5,20,14,.72);display:grid;place-items:center;padding:16px;overflow-y:auto}
+.tuto[hidden]{display:none}
+.tutobox{position:relative;background:#fff;color:#1c2421;border-radius:20px;padding:clamp(18px,3vw,32px);width:min(880px,100%);max-height:calc(100vh - 32px);overflow-y:auto}
+.tutobox h2{font-size:clamp(22px,3vw,30px);margin:0 40px 18px 0;line-height:1.1}
+.tutox{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:#eef4f1;color:#1c2421;font:700 26px/1 Nunito,sans-serif;cursor:pointer}
+.flow{display:flex;flex-direction:column;align-items:center}
+.node{position:relative;border-radius:999px;padding:12px 22px;text-align:center;font-size:15px;line-height:1.35;max-width:420px;width:100%}
+.node b{display:block;font:600 17px Fredoka,sans-serif}
+.n-start,.n-end{background:#fdf0c8;border:2px solid var(--gold)}
+.n-red{background:#fde8ea;border:2px solid #e9a2aa}
+.n-green{background:#e2f2ea;border:2px solid #8fc9ad}
+.n-end{border-radius:24px;margin-top:6px}
+.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;width:100%;margin-top:26px;position:relative}
+.split::before{content:"";position:absolute;top:-22px;left:25%;right:25%;height:12px;border:2px solid #1c2421;border-bottom:0;border-radius:10px 10px 0 0}
+.lane{display:flex;flex-direction:column;align-items:center;gap:22px}
+.lanet{margin:0 0 -10px;font-weight:800;font-size:14px;color:#5b6d65}
+.lane .node:not(:last-child)::after,.n-start::after{content:"";position:absolute;left:50%;bottom:-20px;width:2px;height:16px;background:#1c2421;transform:translateX(-50%)}
+.lane .node:not(:last-child)::before{content:"";position:absolute;left:50%;bottom:-21px;border:6px solid transparent;border-top-color:#1c2421;border-bottom:0;transform:translateX(-50%)}
+.n-start::after{display:none}
+.join{width:50%;height:22px;border:2px solid #1c2421;border-top:0;border-radius:0 0 10px 10px;position:relative;margin-top:2px}
+.join::after{content:"";position:absolute;left:50%;bottom:-14px;width:2px;height:12px;background:#1c2421;transform:translateX(-50%)}
+.join+.node{margin-top:16px}
+.tutonote{margin:20px 0 0;font-size:14px;color:#5b6d65;text-align:center}
+@media(max-width:600px){.split{grid-template-columns:minmax(0,1fr)}.split::before,.join{display:none}.join+.node{margin-top:22px}}
 footer button{background:none;border:0;color:var(--muted);text-decoration:underline;font:inherit;cursor:pointer;padding:8px 0}
 </style>
 </head>
@@ -265,10 +293,40 @@ footer button{background:none;border:0;color:var(--muted);text-decoration:underl
 </section>
 
 <section class="view" id="v-reglages">
-  <header>
-    <h1>Espace <span>enseignant</span></h1>
-    <p class="lead">Choisis le jour de chaque énigme pour cette année. Le réglage est gardé dans ce navigateur : fais-le sur l'ordinateur qui sert à projeter le calendrier.</p>
+  <header class="thead">
+    <div>
+      <h1>Espace <span>enseignant</span></h1>
+      <p class="lead">Choisis le jour de chaque énigme pour cette année. Le réglage est gardé dans ce navigateur : fais-le sur l'ordinateur qui sert à projeter le calendrier.</p>
+    </div>
+    <button type="button" class="tutobtn" id="tutobtn" aria-haspopup="dialog">Tuto</button>
   </header>
+  <div class="tuto" id="tuto" hidden role="dialog" aria-modal="true" aria-labelledby="tutot">
+    <div class="tutobox">
+      <button type="button" class="tutox" id="tutox" aria-label="Fermer le tuto">×</button>
+      <h2 id="tutot">Le parcours de l'escape game de Noël</h2>
+      <div class="flow">
+        <div class="node n-start"><b>1<sup>er</sup> décembre</b>Début du calendrier de l'Avent : une énigme par jour.</div>
+        <div class="split">
+          <div class="lane">
+            <p class="lanet">Chemin des lettres</p>
+            <div class="node n-red">Lettres pour le mot de passe</div>
+            <div class="node n-red"><b>Mot de passe</b>DIVIN</div>
+            <div class="node n-red"><b>Coffre 1 avec cadenas à code</b>Dessous, il contient un message en morse.</div>
+            <div class="node n-red"><b>Déchiffrage du morse</b>VACANCES : aller voir Karine.</div>
+            <div class="node n-red"><b>Coffre 2</b>Lampe UV</div>
+          </div>
+          <div class="lane">
+            <p class="lanet">Chemin des indices</p>
+            <div class="node n-green"><b>Indices 1 à 5</b>Pour localiser la dernière énigme.</div>
+            <div class="node n-green"><b>Poussin blanc</b>Affiché dans la frise de la classe.</div>
+          </div>
+        </div>
+        <div class="join" aria-hidden="true"></div>
+        <div class="node n-end"><b>Avec la lampe UV</b>On déchiffre sur le poussin le code du cadenas pour ouvrir le coffre 1.</div>
+      </div>
+      <p class="tutonote">Dans l'appli, la page « Ouvre le coffre » attend les mots de passe DIVIN, VACANCES, JOYEUX NOEL, puis le code 786.</p>
+    </div>
+  </div>
   <div class="card">
     <form id="cfg" class="cfg"></form>
     <p class="err" id="cfgerr" role="alert"></p>
@@ -524,6 +582,15 @@ $('#ask').addEventListener('submit',e=>{
 });
 $('#restart').onclick=()=>{step=0;saveStep();vault()};
 
+
+/* ---------- tuto ---------- */
+{
+  const t=$('#tuto'),open=()=>{t.hidden=false;$('#tutox').focus()},close=()=>{t.hidden=true;$('#tutobtn').focus()};
+  $('#tutobtn').onclick=open;$('#tutox').onclick=close;
+  t.addEventListener('click',e=>{if(e.target===t)close()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!t.hidden)close()});
+  window.addEventListener('hashchange',()=>{t.hidden=true});
+}
 /* ---------- espace enseignant ---------- */
 const opts=sel=>Array.from({length:24},(_,i)=>`<option value="${i+1}"${i+1===sel?' selected':''}>${i+1} décembre</option>`).join('');
 function cfgForm(a){
