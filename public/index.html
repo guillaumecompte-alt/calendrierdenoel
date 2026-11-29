@@ -144,10 +144,23 @@ footer{margin-top:34px;color:var(--muted);font-size:14px;display:flex;flex-wrap:
 .share .small{font-size:14px;color:#5b6d65}
 .share code{overflow-wrap:anywhere;font-weight:700;color:#1c2421}
 .teach{color:var(--muted);font-weight:700}
+.fsbtn{position:fixed;top:12px;right:12px;z-index:50;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border-radius:999px;border:2px solid var(--line);background:rgba(13,53,39,.88);color:var(--ink);font:700 15px Nunito,sans-serif;cursor:pointer;backdrop-filter:blur(4px)}
+.fsbtn:hover{border-color:var(--gold)}
+.fsbtn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.fsbtn svg{width:20px;height:20px}
+@media(max-width:600px){.fsbtn span{display:none}}
+html.fs .fsbtn{opacity:.35}
+html.fs .fsbtn:hover,html.fs .fsbtn:focus-visible{opacity:1}
+html.fs .wrap{max-width:1180px}
+@media(min-width:1500px){html.fs .view:not(#v-cal),html.fs footer{zoom:1.25}html.fs .wrap{max-width:1480px}html.fs #v-cal h1{font-size:64px}html.fs #v-cal .lead{font-size:21px;max-width:none}}
+@media(min-width:2200px){html.fs .view:not(#v-cal),html.fs footer{zoom:1.6}}
+html.fs .door .num{font-size:clamp(32px,6vh,64px)}
+html.fs #v-cal .grid{width:min(100%,calc((100vh - 290px) * 1.5));margin-inline:auto}
 footer button{background:none;border:0;color:var(--muted);text-decoration:underline;font:inherit;cursor:pointer;padding:8px 0}
 </style>
 </head>
 <body>
+<button type="button" class="fsbtn" id="fs" hidden aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path id="fsico" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span id="fslbl">Plein écran</span></button>
 <svg class="garland" viewBox="0 0 1200 56" preserveAspectRatio="none" aria-hidden="true" id="garland"></svg>
 <div class="wrap">
 
@@ -538,6 +551,21 @@ function route(){
 $('#grid').addEventListener('click',e=>{const b=e.target.closest('.door.act');if(b)go('jour-'+b.dataset.d)});
 $('#reset').onclick=()=>{solved=[];save();cal();if(location.hash.slice(1)!=='')go('calendrier')};
 window.addEventListener('hashchange',route);
+
+/* ---------- plein écran (TBI) ---------- */
+{
+  const d=document,el=d.documentElement,b=$('#fs');
+  const req=el.requestFullscreen||el.webkitRequestFullscreen,exit=d.exitFullscreen||d.webkitExitFullscreen;
+  const cur=()=>d.fullscreenElement||d.webkitFullscreenElement;
+  if(req&&(d.fullscreenEnabled||d.webkitFullscreenEnabled)){
+    b.hidden=false;
+    const sync=()=>{const on=!!cur();el.classList.toggle('fs',on);b.setAttribute('aria-pressed',String(on));$('#fslbl').textContent=on?'Quitter le plein écran':'Plein écran';$('#fsico').setAttribute('d',on?'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5':'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5')};
+    const toggle=()=>{try{const p=cur()?exit.call(d):req.call(el);if(p&&p.catch)p.catch(()=>{})}catch(e){}};
+    b.onclick=toggle;
+    d.addEventListener('fullscreenchange',sync);d.addEventListener('webkitfullscreenchange',sync);
+    d.addEventListener('keydown',e=>{if((e.key==='f'||e.key==='F')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/INPUT|SELECT|TEXTAREA/.test(d.activeElement.tagName))toggle()});
+  }
+}
 garland();tiles();route();
 }
 </script>
