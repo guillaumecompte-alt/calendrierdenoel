@@ -425,9 +425,8 @@ function figStar(){
 }
 function figPlank(){
   const P=[[2,2,1,1],[1,1,2,1],[3,1,1,2],[2,3,2,1],[1,2,1,2],[0,0,4,1],[4,0,1,4],[1,4,4,1],[0,1,1,4]],u=44,o0=20;
-  const fills=['#f2b632','#d9a46a','#c98f55','#d9a46a','#c98f55','#e6b884','#cf9a62','#e6b884','#cf9a62'];
-  let o='';P.forEach(([x,y,w,h],i)=>{o+=`<rect x="${o0+x*u}" y="${o0+y*u}" width="${w*u}" height="${h*u}" fill="${fills[i]}" stroke="#4a2b10" stroke-width="2.5"/>`;
-    const lines=Math.max(w,h);for(let k=1;k<4;k++){if(w>h)o+=`<line x1="${o0+x*u+6}" y1="${o0+y*u+k*u/4}" x2="${o0+(x+w)*u-6}" y2="${o0+y*u+k*u/4}" stroke="#4a2b10" stroke-opacity=".15"/>`;else if(h>w)o+=`<line x1="${o0+x*u+k*u/4}" y1="${o0+y*u+6}" x2="${o0+x*u+k*u/4}" y2="${o0+(y+h)*u-6}" stroke="#4a2b10" stroke-opacity=".15"/>`}});
+  let o='';P.forEach(([x,y,w,h],i)=>{o+=`<rect x="${o0+x*u}" y="${o0+y*u}" width="${w*u}" height="${h*u}" fill="#e2b07a" stroke="#4a2b10" stroke-width="2.5"/>`;
+    for(let k=1;k<4;k++){if(w>=h)o+=`<line x1="${o0+x*u+6}" y1="${o0+y*u+k*u/4}" x2="${o0+(x+w)*u-6}" y2="${o0+y*u+k*u/4}" stroke="#4a2b10" stroke-opacity=".22"/>`;else o+=`<line x1="${o0+x*u+k*u/4}" y1="${o0+y*u+6}" x2="${o0+x*u+k*u/4}" y2="${o0+(y+h)*u-6}" stroke="#4a2b10" stroke-opacity=".22"/>`}});
   const yb=o0+5*u+16;
   o+=`<path d="M${o0+5*u+14} ${o0+4*u} v${u}" stroke="#c81e2f" stroke-width="2"/><path d="M${o0+5*u+8} ${o0+4*u} h12 M${o0+5*u+8} ${o0+5*u} h12" stroke="#c81e2f" stroke-width="2"/><text x="${o0+5*u+24}" y="${o0+4.5*u+6}" font-size="15" font-weight="700" fill="#c81e2f">8 cm</text>`;
   return `<svg viewBox="0 0 310 ${yb+6}" role="img" aria-label="Neuf morceaux de planche assemblés en carré" style="max-height:280px">${o}</svg>`;
