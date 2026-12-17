@@ -191,6 +191,8 @@ html.fs #v-cal .grid{width:min(100%,calc((100vh - 290px) * 1.5));margin-inline:a
 @media(max-width:600px){.split{grid-template-columns:minmax(0,1fr)}.split::before,.join{display:none}.join+.node{margin-top:22px}}
 .vhost{margin-top:18px}
 #v-mots .words .w{padding:9px 4px}
+.confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:80}
+.words .w,.tile,.door,.opt,.btn{touch-action:manipulation}
 footer button{background:none;border:0;color:var(--muted);text-decoration:underline;font:inherit;cursor:pointer;padding:8px 0}
 </style>
 </head>
@@ -233,9 +235,9 @@ footer button{background:none;border:0;color:var(--muted);text-decoration:underl
 <section class="view" id="v-mots">
   <header>
     <h1>Le mot de <span>passe</span></h1>
-    <p class="lead">Le mot de passe se trouve parmi ces mots. Attention : chaque lettre doit être choisie dans sa propre liste !</p>
+    <p class="lead" id="motslead">Le mot de passe se trouve parmi ces mots. C'est le moment de relire les indices sur les lettres !</p>
   </header>
-  <div class="card">
+  <div class="card" id="wordscard">
     <div class="words" id="words"></div>
     <div class="wordsbar"><span id="wcount">Clique sur un mot pour le barrer.</span><button type="button" id="wreset">Tout réafficher</button></div>
   </div>
@@ -563,7 +565,23 @@ const happy=()=>tone([[523,.15],[659,.15],[784,.15],[1047,.35]]);
 const sad=()=>tone([[220,.25,'square'],[180,.35,'square']]);
 function say(t,bad){const b=$('#bubble');b.textContent=t;b.classList.toggle('bad',!!bad);$('#mouth').setAttribute('d',bad?'M-12 -196 Q0 -208 12 -196':'M-12 -206 Q0 -194 12 -206')}
 function polyTable(){const L='ABCDEFGHIJKLMNOPQRSTUVWXY';return `<table class="poly"><tr><th></th>${[1,2,3,4,5].map(c=>`<th>${c}</th>`).join('')}</tr>${[0,1,2,3,4].map(r=>`<tr><th>${r+1}</th>${[0,1,2,3,4].map(c=>`<td>${L[r*5+c]}</td>`).join('')}</tr>`).join('')}</table>`}
+
+/* ---------- confettis ---------- */
+function confetti(delay){
+  if(delay){setTimeout(()=>confetti(),delay);return}
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const c=document.createElement('canvas');c.className='confetti';document.body.appendChild(c);
+  const W=c.width=innerWidth,H=c.height=innerHeight,x=c.getContext('2d');
+  const cols=['#c81e2f','#f2b632','#ffffff','#4f9a3a','#7cc4a0','#f5a623'];
+  const P=Array.from({length:180},()=>{const a=-Math.PI/2+(Math.random()-.5)*1.6,v=9+Math.random()*12;return{x:W/2+(Math.random()-.5)*W*.3,y:H*.62,vx:Math.cos(a)*v,vy:Math.sin(a)*v,w:6+Math.random()*7,h:4+Math.random()*5,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:cols[Math.random()*cols.length|0]}});
+  let t=0;
+  (function f(){t++;x.clearRect(0,0,W,H);
+    for(const p of P){p.vy+=.32;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h*Math.abs(Math.cos(p.r*2)));x.restore()}
+    if(t<170)requestAnimationFrame(f);else c.remove()})();
+}
 function vault(msg,bad){
+  $('#wordscard').hidden=step>=1;
+  $('#motslead').textContent=step>=1?'Le premier mot de passe est trouvé ! Continue avec le lutin pour ouvrir le coffre.':"Le mot de passe se trouve parmi ces mots. C'est le moment de relire les indices sur les lettres !";
   $('#steps').innerHTML=[0,1,2,3].map(i=>`<span class="${i<step?'ok':i===step?'on':''}"></span>`).join('');
   $('#vault').classList.toggle('open',step>=4);
   const codes=STEPS.slice(0,step).filter(s=>s.code);
@@ -588,10 +606,10 @@ function vault(msg,bad){
 $('#ask').addEventListener('submit',e=>{
   e.preventDefault();
   if(step<3){const v=norm($('#pw').value);if(!v)return;
-    if(STEPS[step].a.includes(v)){const s=STEPS[step];step++;saveStep();happy();vault(s.ok)}
+    if(STEPS[step].a.includes(v)){const s=STEPS[step];step++;saveStep();happy();confetti();vault(s.ok)}
     else{sad();vault(STEPS[step].bad,true);$('#ask').classList.add('shake');setTimeout(()=>$('#ask').classList.remove('shake'),700);$('#pw').focus()}
   }else if(step===3){const v=[0,1,2].map(i=>$('#d'+i).value).join('');
-    if(v===LOCK){step=4;saveStep();happy();setTimeout(()=>tone([[784,.2],[988,.2],[1175,.5]]),600);vault()}
+    if(v===LOCK){step=4;saveStep();happy();confetti();confetti(900);setTimeout(()=>tone([[784,.2],[988,.2],[1175,.5]]),600);vault()}
     else{sad();vault(v.length<3?'Il faut 3 chiffres !':'Ce n\'est pas le bon code…',true);$('#ask').classList.add('shake');setTimeout(()=>$('#ask').classList.remove('shake'),700)}
   }
 });
