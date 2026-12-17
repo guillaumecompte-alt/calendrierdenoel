@@ -193,6 +193,8 @@ html.fs #v-cal .grid{width:min(100%,calc((100vh - 290px) * 1.5));margin-inline:a
 #v-mots .words .w{padding:9px 4px}
 .confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:80}
 .words .w,.tile,.door,.opt,.btn{touch-action:manipulation}
+.caret{display:inline-block;width:.6em;height:1.1em;background:#f2b632;vertical-align:-.15em;margin-left:2px;animation:blink .8s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
 footer button{background:none;border:0;color:var(--muted);text-decoration:underline;font:inherit;cursor:pointer;padding:8px 0}
 </style>
 </head>
@@ -579,14 +581,18 @@ function confetti(delay){
     for(const p of P){p.vy+=.32;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h*Math.abs(Math.cos(p.r*2)));x.restore()}
     if(t<170)requestAnimationFrame(f);else c.remove()})();
 }
-function vault(msg,bad){
+let typer;
+function vault(msg,bad,anim){
+  if(anim&&matchMedia('(prefers-reduced-motion: reduce)').matches)anim=false;
   $('#wordscard').hidden=step>=1;
   $('#motslead').textContent=step>=1?'Le premier mot de passe est trouvé ! Continue avec le lutin pour ouvrir le coffre.':"Le mot de passe se trouve parmi ces mots. C'est le moment de relire les indices sur les lettres !";
   $('#steps').innerHTML=[0,1,2,3].map(i=>`<span class="${i<step?'ok':i===step?'on':''}"></span>`).join('');
   $('#vault').classList.toggle('open',step>=4);
-  const codes=STEPS.slice(0,step).filter(s=>s.code);
-  $('#codes').innerHTML=codes.length?`<h3>Messages codés à noter</h3>`+codes.map((s,i)=>`<div class="msg"><small>Message ${i+1}</small>${s.code}</div>`).join('')+`<button type="button" class="btn b-gold" id="polyb" aria-expanded="false">Indice : comment décoder ?</button><div id="polyt" hidden><p style="margin:12px 0 8px">Chaque lettre est codée par 2 chiffres : d'abord la ligne, puis la colonne. Exemple : 11 = A, 15 = E.</p>${polyTable()}</div>`:'';
+  const cur=(step===1||step===2)?STEPS[step-1]:null;
+  clearInterval(typer);
+  $('#codes').innerHTML=cur?`<h3>Message codé à noter</h3><div class="msg"><small>Message ${step}</small><span id="msgtxt">${anim?'':cur.code}</span><span class="caret" id="caret"${anim?'':' hidden'}></span></div><button type="button" class="btn b-gold" id="polyb" aria-expanded="false">Indice : comment décoder ?</button><div id="polyt" hidden><p style="margin:12px 0 8px">Chaque lettre est codée par 2 chiffres : d'abord la ligne, puis la colonne. Exemple : 11 = A, 15 = E.</p>${polyTable()}</div>`:'';
   const pb=$('#polyb');if(pb)pb.onclick=()=>{const t=$('#polyt');t.hidden=!t.hidden;pb.setAttribute('aria-expanded',String(!t.hidden));pb.textContent=t.hidden?'Indice : comment décoder ?':'Cacher le tableau'};
+  if(cur&&anim){const full=cur.code,el=$('#msgtxt');let i=0;typer=setInterval(()=>{i++;el.textContent=full.slice(0,i);if(full[i-1]&&full[i-1]!==' ')tone([[900+Math.random()*300,.04,'square']]);if(i>=full.length){clearInterval(typer);const c=$("#caret");if(c)c.hidden=true}},110)}
   const f=$('#ask');
   if(step<3){
     f.innerHTML=`<label for="pw">${STEPS[step].q}</label><input id="pw" name="pw" type="text" autocapitalize="characters" spellcheck="false"><div class="row"><button class="btn b-red" type="submit">Valider</button></div>`;
@@ -606,7 +612,7 @@ function vault(msg,bad){
 $('#ask').addEventListener('submit',e=>{
   e.preventDefault();
   if(step<3){const v=norm($('#pw').value);if(!v)return;
-    if(STEPS[step].a.includes(v)){const s=STEPS[step];step++;saveStep();happy();confetti();vault(s.ok)}
+    if(STEPS[step].a.includes(v)){const s=STEPS[step];step++;saveStep();happy();confetti();vault(s.ok,false,true)}
     else{sad();vault(STEPS[step].bad,true);$('#ask').classList.add('shake');setTimeout(()=>$('#ask').classList.remove('shake'),700);$('#pw').focus()}
   }else if(step===3){const v=[0,1,2].map(i=>$('#d'+i).value).join('');
     if(v===LOCK){step=4;saveStep();happy();confetti();confetti(900);setTimeout(()=>tone([[784,.2],[988,.2],[1175,.5]]),600);vault()}
