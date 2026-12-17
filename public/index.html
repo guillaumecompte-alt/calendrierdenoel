@@ -87,8 +87,13 @@ h2.sec{font-size:clamp(26px,4vw,36px);margin:26px 0 6px}
 .letters i{font:600 20px Fredoka,sans-serif;font-style:normal;color:#fff;background:var(--red);border-radius:7px;width:30px;height:32px;display:grid;place-items:center}
 .mono{font-family:"Courier New",monospace;font-size:17px}
 .words{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:2px solid #1c2421;border-radius:12px;overflow:hidden;max-width:640px;margin:6px auto 0}
-.words span{border:1px solid #c9d6cf;padding:12px 4px;text-align:center;font:600 18px "Courier New",monospace}
-@media(max-width:420px){.words span{font-size:15px;padding:10px 2px}}
+.words .w{border:1px solid #c9d6cf;padding:12px 4px;text-align:center;font:600 18px "Courier New",monospace;background:#fff;color:#1c2421;cursor:pointer;border-radius:0;min-height:44px}
+.words .w:hover{background:#fff6e0}
+.words .w:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+.words .w.x{text-decoration:line-through;text-decoration-thickness:3px;text-decoration-color:var(--red);color:#9aa6a0;background:#f1f3f2}
+.wordsbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;max-width:640px;margin:12px auto 0;font-size:15px;color:#41554c}
+.wordsbar button{background:none;border:0;color:#41554c;text-decoration:underline;font:inherit;font-weight:700;cursor:pointer;min-height:36px}
+@media(max-width:420px){.words .w{font-size:15px;padding:10px 2px}}
 footer{margin-top:34px;color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center}
 
 .vault{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(16px,3vw,32px);align-items:start}
@@ -185,7 +190,7 @@ html.fs #v-cal .grid{width:min(100%,calc((100vh - 290px) * 1.5));margin-inline:a
 .tutonote{margin:20px 0 0;font-size:14px;color:#5b6d65;text-align:center}
 @media(max-width:600px){.split{grid-template-columns:minmax(0,1fr)}.split::before,.join{display:none}.join+.node{margin-top:22px}}
 .vhost{margin-top:18px}
-#v-mots .words span{padding:9px 4px}
+#v-mots .words .w{padding:9px 4px}
 footer button{background:none;border:0;color:var(--muted);text-decoration:underline;font:inherit;cursor:pointer;padding:8px 0}
 </style>
 </head>
@@ -232,6 +237,7 @@ footer button{background:none;border:0;color:var(--muted);text-decoration:underl
   </header>
   <div class="card">
     <div class="words" id="words"></div>
+    <div class="wordsbar"><span id="wcount">Clique sur un mot pour le barrer.</span><button type="button" id="wreset">Tout réafficher</button></div>
   </div>
   <div id="vhost-mots" class="vhost"></div>
   <div class="row">
@@ -532,7 +538,12 @@ function tiles(){
   $('#t-let').innerHTML=LET.map(([n,l],i)=>`<button type="button" class="tile"><span class="face front"><span class="num">${n} lettre</span><small>Clique pour voir</small></span><span class="face back"><small>La ${n} lettre est parmi :</small><span class="letters">${l.split(' ').map(c=>`<i>${c}</i>`).join('')}</span></span></button>`).join('');
   $('#t-ind').innerHTML=IND.map((h,i)=>`<button type="button" class="tile ind"><span class="face front"><span class="num">Indice ${i+1}</span><small>Clique pour voir</small></span><span class="face back">${h}</span></button>`).join('');
   document.querySelectorAll('.tile').forEach(t=>t.onclick=()=>t.classList.toggle('open'));
-  $('#words').innerHTML=WORDS.map(w=>`<span>${w}</span>`).join('');
+  let barres=[];try{barres=JSON.parse(localStorage.getItem('avent-barres')||'[]')}catch(e){}
+  const saveB=()=>{try{localStorage.setItem('avent-barres',JSON.stringify(barres))}catch(e){}};
+  const drawW=()=>{$('#words').innerHTML=WORDS.map(w=>{const x=barres.includes(w);return `<button type="button" class="w${x?' x':''}" data-w="${w}" aria-pressed="${x}">${w}</button>`}).join('');const n=WORDS.length-barres.length;$('#wcount').textContent=barres.length?`${barres.length} mot${barres.length>1?'s':''} barré${barres.length>1?'s':''}, il en reste ${n}.`:'Clique sur un mot pour le barrer.'};
+  drawW();
+  $('#words').addEventListener('click',e=>{const b=e.target.closest('.w');if(!b)return;const w=b.dataset.w;barres=barres.includes(w)?barres.filter(v=>v!==w):[...barres,w];saveB();drawW();$('#words').querySelector(`[data-w="${w}"]`).focus()});
+  $('#wreset').onclick=()=>{barres=[];saveB();drawW()};
 }
 
 /* ---------- coffre (reprise du programme Scratch) ---------- */
