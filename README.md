@@ -15,6 +15,10 @@ Le lien « Espace enseignant », en bas de page, permet de choisir chaque année
 
 ## Déployer
 
+Le Worker Cloudflare `calendrierdenoel` lit `public/index.html` directement sur GitHub, à une version figée (identifiant de commit complet), et la met en cache. Pour mettre le site à jour : pousser la modification sur `main`, puis changer l'identifiant de commit (`SHA`) dans le code du Worker.
+
+Autre possibilité, avec Wrangler (fichiers statiques du dossier `public`) :
+
 ```bash
 npx wrangler deploy
 ```
