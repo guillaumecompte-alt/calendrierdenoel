@@ -170,25 +170,17 @@ html.fs #v-cal .grid{width:min(100%,calc((100vh - 290px) * 1.5));margin-inline:a
 .tutobox{position:relative;background:#fff;color:#1c2421;border-radius:20px;padding:clamp(18px,3vw,32px);width:min(880px,100%);max-height:calc(100vh - 32px);overflow-y:auto}
 .tutobox h2{font-size:clamp(22px,3vw,30px);margin:0 40px 18px 0;line-height:1.1}
 .tutox{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:#eef4f1;color:#1c2421;font:700 26px/1 Nunito,sans-serif;cursor:pointer}
-.flow{display:flex;flex-direction:column;align-items:center}
-.node{position:relative;border-radius:999px;padding:12px 22px;text-align:center;font-size:15px;line-height:1.35;max-width:420px;width:100%}
-.node b{display:block;font:600 17px Fredoka,sans-serif}
-.n-start,.n-end{background:#fdf0c8;border:2px solid var(--gold)}
-.n-red{background:#fde8ea;border:2px solid #e9a2aa}
-.n-green{background:#e2f2ea;border:2px solid #8fc9ad}
-.n-end{border-radius:24px;margin-top:6px}
-.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;width:100%;margin-top:26px;position:relative}
-.split::before{content:"";position:absolute;top:-22px;left:25%;right:25%;height:12px;border:2px solid #1c2421;border-bottom:0;border-radius:10px 10px 0 0}
-.lane{display:flex;flex-direction:column;align-items:center;gap:22px}
-.lanet{margin:0 0 -10px;font-weight:800;font-size:14px;color:#5b6d65}
-.lane .node:not(:last-child)::after,.n-start::after{content:"";position:absolute;left:50%;bottom:-20px;width:2px;height:16px;background:#1c2421;transform:translateX(-50%)}
-.lane .node:not(:last-child)::before{content:"";position:absolute;left:50%;bottom:-21px;border:6px solid transparent;border-top-color:#1c2421;border-bottom:0;transform:translateX(-50%)}
-.n-start::after{display:none}
-.join{width:50%;height:22px;border:2px solid #1c2421;border-top:0;border-radius:0 0 10px 10px;position:relative;margin-top:2px}
-.join::after{content:"";position:absolute;left:50%;bottom:-14px;width:2px;height:12px;background:#1c2421;transform:translateX(-50%)}
-.join+.node{margin-top:16px}
+.tutoh{font:600 19px Fredoka,sans-serif;margin:18px 0 10px}
+.chests{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.chest{border-radius:16px;padding:14px 18px;font-size:16px;line-height:1.45}
+.chest b{display:block;font:600 19px Fredoka,sans-serif;margin-bottom:4px}
+.chest .where{display:block;margin-top:8px;font-weight:800}
+.c1{background:#fde8ea;border:2px solid #e9a2aa}
+.c2{background:#e2f2ea;border:2px solid #8fc9ad}
+.tsteps{list-style:none;counter-reset:st;margin:0;padding:0;display:grid;gap:10px}
+.tsteps li{counter-increment:st;position:relative;padding:10px 14px 10px 54px;background:#f6f3ea;border-radius:14px;font-size:16px;line-height:1.45}
+.tsteps li::before{content:counter(st);position:absolute;left:12px;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;background:var(--gold);color:#1c2421;font:700 16px/30px Fredoka,sans-serif;text-align:center}
 .tutonote{margin:20px 0 0;font-size:14px;color:#5b6d65;text-align:center}
-@media(max-width:600px){.split{grid-template-columns:minmax(0,1fr)}.split::before,.join{display:none}.join+.node{margin-top:22px}}
 .vhost{margin-top:18px}
 #v-mots .words .w{padding:9px 4px}
 .confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:80}
@@ -319,26 +311,20 @@ footer button{background:none;border:0;color:var(--muted);text-decoration:underl
     <div class="tutobox">
       <button type="button" class="tutox" id="tutox" aria-label="Fermer le tuto">×</button>
       <h2 id="tutot">Le parcours de l'escape game de Noël</h2>
-      <div class="flow">
-        <div class="node n-start"><b>1<sup>er</sup> décembre</b>Début du calendrier de l'Avent : une énigme par jour.</div>
-        <div class="split">
-          <div class="lane">
-            <p class="lanet">Chemin des lettres</p>
-            <div class="node n-red">Lettres pour le mot de passe</div>
-            <div class="node n-red"><b>Mot de passe</b>DIVIN<br>1<sup>er</sup> message codé : aller voir à l'accueil.</div>
-            <div class="node n-red"><b>Coffre 1 avec cadenas à code</b>Dessous, il contient un message en morse.</div>
-            <div class="node n-red"><b>Déchiffrage du morse</b>VACANCES : aller voir Karine.<br>2<sup>e</sup> message codé : un coffre utile est en salle de musique.</div>
-            <div class="node n-red"><b>Coffre 2</b>Lampe UV</div>
-          </div>
-          <div class="lane">
-            <p class="lanet">Chemin des indices</p>
-            <div class="node n-green"><b>Indices 1 à 5</b>Pour localiser la dernière énigme.</div>
-            <div class="node n-green"><b>Poussin blanc</b>Affiché dans la frise de la classe.</div>
-          </div>
-        </div>
-        <div class="join" aria-hidden="true"></div>
-        <div class="node n-end"><b>Avec la lampe UV</b>On déchiffre sur le poussin le code du cadenas pour ouvrir le coffre 1.</div>
+      <h3 class="tutoh">Avant de commencer : les 2 coffres</h3>
+      <div class="chests">
+        <div class="chest c1"><b>🔒 Coffre 1</b>Fermé avec un cadenas (code <strong>786</strong>), un code en morse écrit au dos.<span class="where">📍 Déposé à l'accueil</span></div>
+        <div class="chest c2"><b>🔓 Coffre 2</b>Sans cadenas, il contient les stylos lampe UV.<span class="where">📍 Déposé en salle de musique</span></div>
       </div>
+      <h3 class="tutoh">Déroulement</h3>
+      <ol class="tsteps">
+        <li>Avec les lettres trouvées, on décode <strong>DIVIN</strong>.</li>
+        <li><b>1<sup>er</sup> message codé :</b> « Aller voir à l'accueil ». Le coffre récupéré a le mot de passe en morse au dos.</li>
+        <li>On décode <strong>VACANCES</strong>.</li>
+        <li><b>2<sup>e</sup> message codé :</b> « Un coffre utile se trouve là où l'on apprend la musique ».</li>
+        <li>On récupère le coffre contenant les stylos lampe UV. En éclairant le poussin blanc, on lit : <strong>JOYEUX NOËL</strong>.</li>
+        <li>Cela débloque la dernière énigme : solution <strong>786</strong>.</li>
+      </ol>
       <p class="tutonote">Dans l'appli, la page « Ouvre le coffre » attend les mots de passe DIVIN, VACANCES, JOYEUX NOEL, puis le code 786.</p>
     </div>
   </div>
